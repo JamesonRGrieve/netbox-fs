@@ -8,6 +8,7 @@ type/GUID), and per-partition filesystems — so that ``netbox-zfs`` can referen
 vdev members. A drive may carry several partitions with different filesystems (e.g. a ZFS member
 partition alongside a hot-spare partition).
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"

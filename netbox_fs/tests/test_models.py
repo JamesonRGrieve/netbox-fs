@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks): geometry math, the overlap guard on both the
 clean() path and the PostgreSQL exclusion-constraint path, uniqueness, and FK delete behaviour."""
+
 from dcim.models import Manufacturer
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -23,9 +24,7 @@ class DiskModelTest(TestCase):
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
     def test_create_str_url_size(self):
-        disk = Disk.objects.create(
-            asset=_make_asset(self.iit, "D-STR"), total_sectors=1000, logical_sector_size=512
-        )
+        disk = Disk.objects.create(asset=_make_asset(self.iit, "D-STR"), total_sectors=1000, logical_sector_size=512)
         self.assertIn("/plugins/fs/disks/", disk.get_absolute_url())
         self.assertEqual(disk.size_bytes, 512000)
         self.assertEqual(str(disk), str(disk.asset))
@@ -49,7 +48,10 @@ class PartitionModelTest(TestCase):
 
     def test_inclusive_size_and_str_url(self):
         p = Partition.objects.create(
-            disk=self.disk, number=1, start_sector=2048, end_sector=4095,
+            disk=self.disk,
+            number=1,
+            start_sector=2048,
+            end_sector=4095,
             usage=PartitionUsageChoices.ZFS_MEMBER,
         )
         # Inclusive LBA: 4095 - 2048 + 1 = 2048 sectors.
@@ -90,9 +92,7 @@ class PartitionModelTest(TestCase):
         # bulk_create bypasses save()/clean() entirely, so this proves the DB-level guard, not clean().
         Partition.objects.create(disk=self.disk, number=1, start_sector=2048, end_sector=4095)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Partition.objects.bulk_create(
-                [Partition(disk=self.disk, number=9, start_sector=4000, end_sector=8191)]
-            )
+            Partition.objects.bulk_create([Partition(disk=self.disk, number=9, start_sector=4000, end_sector=8191)])
 
     def test_adjacent_partitions_allowed(self):
         Partition.objects.create(disk=self.disk, number=1, start_sector=2048, end_sector=4095)
@@ -103,12 +103,20 @@ class PartitionModelTest(TestCase):
     def test_dual_partition_drive(self):
         """One physical drive carrying a live member partition AND a hot-spare partition."""
         live = Partition.objects.create(
-            disk=self.disk, number=1, start_sector=2048, end_sector=500_000,
-            usage=PartitionUsageChoices.ZFS_MEMBER, name="live",
+            disk=self.disk,
+            number=1,
+            start_sector=2048,
+            end_sector=500_000,
+            usage=PartitionUsageChoices.ZFS_MEMBER,
+            name="live",
         )
         spare = Partition.objects.create(
-            disk=self.disk, number=2, start_sector=500_001, end_sector=999_999,
-            usage=PartitionUsageChoices.ZFS_MEMBER, name="spare",
+            disk=self.disk,
+            number=2,
+            start_sector=500_001,
+            end_sector=999_999,
+            usage=PartitionUsageChoices.ZFS_MEMBER,
+            name="spare",
         )
         self.assertEqual(self.disk.partitions.count(), 2)
         self.assertNotEqual(live.pk, spare.pk)
@@ -127,14 +135,15 @@ class FilesystemModelTest(TestCase):
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         disk = Disk.objects.create(asset=_make_asset(iit, "FS-DISK"), total_sectors=1_000_000)
         cls.partition = Partition.objects.create(
-            disk=disk, number=1, start_sector=2048, end_sector=4095,
+            disk=disk,
+            number=1,
+            start_sector=2048,
+            end_sector=4095,
             usage=PartitionUsageChoices.FILESYSTEM,
         )
 
     def test_create_str_url(self):
-        fs = Filesystem.objects.create(
-            partition=self.partition, fs_type=FilesystemTypeChoices.EXT4, mountpoint="/data"
-        )
+        fs = Filesystem.objects.create(partition=self.partition, fs_type=FilesystemTypeChoices.EXT4, mountpoint="/data")
         self.assertIn("/plugins/fs/filesystems/", fs.get_absolute_url())
         self.assertEqual(str(fs), f"ext4 on {self.partition}")
 

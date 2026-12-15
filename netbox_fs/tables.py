@@ -12,8 +12,17 @@ class DiskTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = Disk
         fields = (
-            "pk", "id", "asset", "logical_sector_size", "physical_sector_size", "total_sectors",
-            "partition_scheme", "disk_guid", "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "asset",
+            "logical_sector_size",
+            "physical_sector_size",
+            "total_sectors",
+            "partition_scheme",
+            "disk_guid",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("asset", "partition_scheme", "logical_sector_size", "total_sectors")
 
@@ -26,8 +35,19 @@ class PartitionTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = Partition
         fields = (
-            "pk", "id", "disk", "number", "name", "usage", "partition_type", "partition_guid",
-            "start_sector", "end_sector", "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "disk",
+            "number",
+            "name",
+            "usage",
+            "partition_type",
+            "partition_guid",
+            "start_sector",
+            "end_sector",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("disk", "number", "name", "usage", "start_sector", "end_sector")
 
@@ -40,7 +60,16 @@ class FilesystemTable(NetBoxTable):
     class Meta(NetBoxTable.Meta):
         model = Filesystem
         fields = (
-            "pk", "id", "partition", "fs_type", "label", "uuid", "mountpoint", "mount_options",
-            "tags", "created", "last_updated",
+            "pk",
+            "id",
+            "partition",
+            "fs_type",
+            "label",
+            "uuid",
+            "mountpoint",
+            "mount_options",
+            "tags",
+            "created",
+            "last_updated",
         )
         default_columns = ("partition", "fs_type", "label", "mountpoint")

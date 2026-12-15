@@ -13,9 +13,20 @@ class DiskSerializer(NetBoxModelSerializer):
     class Meta:
         model = Disk
         fields = [
-            "id", "url", "display", "asset", "logical_sector_size", "physical_sector_size",
-            "total_sectors", "size_bytes", "partition_scheme", "disk_guid",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "asset",
+            "logical_sector_size",
+            "physical_sector_size",
+            "total_sectors",
+            "size_bytes",
+            "partition_scheme",
+            "disk_guid",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "asset"]
 
@@ -29,9 +40,24 @@ class PartitionSerializer(NetBoxModelSerializer):
     class Meta:
         model = Partition
         fields = [
-            "id", "url", "display", "disk", "number", "name", "partition_guid", "partition_type",
-            "start_sector", "end_sector", "size_sectors", "size_bytes", "usage", "attributes",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "disk",
+            "number",
+            "name",
+            "partition_guid",
+            "partition_type",
+            "start_sector",
+            "end_sector",
+            "size_sectors",
+            "size_bytes",
+            "usage",
+            "attributes",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "disk", "number", "usage"]
 
@@ -43,7 +69,19 @@ class FilesystemSerializer(NetBoxModelSerializer):
     class Meta:
         model = Filesystem
         fields = [
-            "id", "url", "display", "partition", "fs_type", "label", "uuid", "mountpoint",
-            "mount_options", "advanced", "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "partition",
+            "fs_type",
+            "label",
+            "uuid",
+            "mountpoint",
+            "mount_options",
+            "advanced",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "partition", "fs_type"]

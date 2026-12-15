@@ -20,9 +20,7 @@ class DiskFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(asset__serial__icontains=value)
-            | Q(asset__name__icontains=value)
-            | Q(disk_guid__icontains=value)
+            Q(asset__serial__icontains=value) | Q(asset__name__icontains=value) | Q(disk_guid__icontains=value)
         )
 
 
@@ -38,9 +36,7 @@ class PartitionFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(name__icontains=value)
-            | Q(partition_guid__icontains=value)
-            | Q(partition_type__icontains=value)
+            Q(name__icontains=value) | Q(partition_guid__icontains=value) | Q(partition_type__icontains=value)
         )
 
 
@@ -55,6 +51,4 @@ class FilesystemFilterSet(NetBoxModelFilterSet):
         fields = ["id", "label", "uuid", "mountpoint"]
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(label__icontains=value) | Q(uuid__icontains=value) | Q(mountpoint__icontains=value)
-        )
+        return queryset.filter(Q(label__icontains=value) | Q(uuid__icontains=value) | Q(mountpoint__icontains=value))

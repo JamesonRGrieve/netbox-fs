@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Storage substrate model: a disk's block geometry, its partition map, and per-partition
 filesystems. Block counts are precise (inclusive LBA), and partitions cannot overlap."""
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -61,9 +62,7 @@ class Partition(NetBoxModel):
     disk = models.ForeignKey(Disk, on_delete=models.CASCADE, related_name="partitions")
     number = models.PositiveSmallIntegerField(help_text="Partition number within the table (1-based).")
     name = models.CharField(max_length=128, blank=True, help_text="GPT partition name / label.")
-    partition_guid = models.CharField(
-        max_length=64, blank=True, help_text="GPT unique partition GUID (PARTUUID)."
-    )
+    partition_guid = models.CharField(max_length=64, blank=True, help_text="GPT unique partition GUID (PARTUUID).")
     partition_type = models.CharField(
         max_length=64,
         blank=True,
@@ -77,9 +76,7 @@ class Partition(NetBoxModel):
         validators=[MinValueValidator(0)],
         help_text="Last LBA (inclusive), counted in the disk's logical sectors.",
     )
-    usage = models.CharField(
-        max_length=16, choices=PartitionUsageChoices, default=PartitionUsageChoices.UNKNOWN
-    )
+    usage = models.CharField(max_length=16, choices=PartitionUsageChoices, default=PartitionUsageChoices.UNKNOWN)
     attributes = models.JSONField(
         default=dict,
         blank=True,
@@ -90,9 +87,7 @@ class Partition(NetBoxModel):
         ordering = ["disk", "number"]
         verbose_name = "Partition"
         constraints = [
-            models.UniqueConstraint(
-                fields=["disk", "number"], name="netbox_fs_partition_unique_disk_number"
-            ),
+            models.UniqueConstraint(fields=["disk", "number"], name="netbox_fs_partition_unique_disk_number"),
         ]
 
     def __str__(self):
@@ -123,9 +118,7 @@ class Partition(NetBoxModel):
             errors["end_sector"] = "end_sector must be greater than or equal to start_sector."
         if self.disk_id:
             if self.end_sector > self.disk.total_sectors - 1:
-                errors["end_sector"] = (
-                    f"Partition extends past the disk: last LBA is {self.disk.total_sectors - 1}."
-                )
+                errors["end_sector"] = f"Partition extends past the disk: last LBA is {self.disk.total_sectors - 1}."
             if not errors:
                 # Single-query overlap test using the inclusive-range predicate
                 # (a.start <= b.end AND a.end >= b.start); no per-row loop.
@@ -144,16 +137,12 @@ class Filesystem(NetBoxModel):
     """The formatted filesystem on a partition. A ``zfs_member`` partition has no Filesystem row —
     ZFS consumes the partition raw; its pool/dataset structure lives in ``netbox-zfs``."""
 
-    partition = models.OneToOneField(
-        Partition, on_delete=models.CASCADE, related_name="filesystem"
-    )
+    partition = models.OneToOneField(Partition, on_delete=models.CASCADE, related_name="filesystem")
     fs_type = models.CharField(max_length=16, choices=FilesystemTypeChoices)
     label = models.CharField(max_length=128, blank=True)
     uuid = models.CharField(max_length=64, blank=True, help_text="Filesystem UUID (blkid UUID).")
     mountpoint = models.CharField(max_length=255, blank=True)
-    mount_options = models.CharField(
-        max_length=255, blank=True, help_text="fstab-style options, comma-separated."
-    )
+    mount_options = models.CharField(max_length=255, blank=True, help_text="fstab-style options, comma-separated.")
     advanced = models.JSONField(
         default=dict,
         blank=True,

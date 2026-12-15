@@ -3,7 +3,9 @@ from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_inventory.models import Asset
 from utilities.forms.fields import (
-    DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
+    DynamicModelChoiceField,
+    DynamicModelMultipleChoiceField,
+    TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
 from .choices import FilesystemTypeChoices, PartitionSchemeChoices, PartitionUsageChoices
@@ -21,8 +23,13 @@ class DiskForm(NetBoxModelForm):
     class Meta:
         model = Disk
         fields = [
-            "asset", "logical_sector_size", "physical_sector_size", "total_sectors",
-            "partition_scheme", "disk_guid", "tags",
+            "asset",
+            "logical_sector_size",
+            "physical_sector_size",
+            "total_sectors",
+            "partition_scheme",
+            "disk_guid",
+            "tags",
         ]
 
 
@@ -38,8 +45,16 @@ class PartitionForm(NetBoxModelForm):
     class Meta:
         model = Partition
         fields = [
-            "disk", "number", "name", "partition_guid", "partition_type", "start_sector",
-            "end_sector", "usage", "attributes", "tags",
+            "disk",
+            "number",
+            "name",
+            "partition_guid",
+            "partition_type",
+            "start_sector",
+            "end_sector",
+            "usage",
+            "attributes",
+            "tags",
         ]
 
 
@@ -54,7 +69,14 @@ class FilesystemForm(NetBoxModelForm):
     class Meta:
         model = Filesystem
         fields = [
-            "partition", "fs_type", "label", "uuid", "mountpoint", "mount_options", "advanced", "tags",
+            "partition",
+            "fs_type",
+            "label",
+            "uuid",
+            "mountpoint",
+            "mount_options",
+            "advanced",
+            "tags",
         ]
 
 

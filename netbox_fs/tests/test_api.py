@@ -3,6 +3,7 @@
 
 Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) since the plugin
 ships no GraphQL type yet. Asset fixtures come from netbox-inventory (a hard dependency)."""
+
 import unittest
 
 from dcim.models import Manufacturer
@@ -36,10 +37,7 @@ def _inv_type():
 
 
 def _assets(iit, prefix, count):
-    return [
-        Asset.objects.create(inventoryitem_type=iit, serial=f"{prefix}{i}", status="stored")
-        for i in range(count)
-    ]
+    return [Asset.objects.create(inventoryitem_type=iit, serial=f"{prefix}{i}", status="stored") for i in range(count)]
 
 
 class DiskAPITest(_CRUD):
@@ -54,7 +52,12 @@ class DiskAPITest(_CRUD):
         fresh = _assets(iit, "DNEW", 3)  # asset is OneToOne -> each created Disk needs a free asset
         cls.create_data = [
             {"asset": fresh[0].pk, "total_sectors": 2_000_000, "partition_scheme": "gpt"},
-            {"asset": fresh[1].pk, "total_sectors": 3_000_000, "logical_sector_size": 4096, "physical_sector_size": 4096},
+            {
+                "asset": fresh[1].pk,
+                "total_sectors": 3_000_000,
+                "logical_sector_size": 4096,
+                "physical_sector_size": 4096,
+            },
             {"asset": fresh[2].pk, "total_sectors": 4_000_000, "partition_scheme": "mbr"},
         ]
 
@@ -70,11 +73,13 @@ class PartitionAPITest(_CRUD):
             asset=Asset.objects.create(inventoryitem_type=_inv_type(), serial="PDISK", status="stored"),
             total_sectors=10_000_000,
         )
-        Partition.objects.bulk_create([
-            Partition(disk=disk, number=1, start_sector=2048, end_sector=100_000),
-            Partition(disk=disk, number=2, start_sector=100_001, end_sector=200_000),
-            Partition(disk=disk, number=3, start_sector=200_001, end_sector=300_000),
-        ])
+        Partition.objects.bulk_create(
+            [
+                Partition(disk=disk, number=1, start_sector=2048, end_sector=100_000),
+                Partition(disk=disk, number=2, start_sector=100_001, end_sector=200_000),
+                Partition(disk=disk, number=3, start_sector=200_001, end_sector=300_000),
+            ]
+        )
         cls.create_data = [
             {"disk": disk.pk, "number": 4, "start_sector": 300_001, "end_sector": 400_000, "usage": "zfs_member"},
             {"disk": disk.pk, "number": 5, "start_sector": 400_001, "end_sector": 500_000, "usage": "swap"},
@@ -95,17 +100,21 @@ class FilesystemAPITest(_CRUD):
         )
         parts = [
             Partition.objects.create(
-                disk=disk, number=i + 1,
-                start_sector=2048 + i * 100_000, end_sector=2048 + i * 100_000 + 50_000,
+                disk=disk,
+                number=i + 1,
+                start_sector=2048 + i * 100_000,
+                end_sector=2048 + i * 100_000 + 50_000,
                 usage="filesystem",
             )
             for i in range(6)
         ]
-        Filesystem.objects.bulk_create([
-            Filesystem(partition=parts[0], fs_type="ext4"),
-            Filesystem(partition=parts[1], fs_type="xfs"),
-            Filesystem(partition=parts[2], fs_type="swap"),
-        ])
+        Filesystem.objects.bulk_create(
+            [
+                Filesystem(partition=parts[0], fs_type="ext4"),
+                Filesystem(partition=parts[1], fs_type="xfs"),
+                Filesystem(partition=parts[2], fs_type="swap"),
+            ]
+        )
         cls.create_data = [
             {"partition": parts[3].pk, "fs_type": "ext4", "mountpoint": "/a"},
             {"partition": parts[4].pk, "fs_type": "btrfs", "label": "data"},

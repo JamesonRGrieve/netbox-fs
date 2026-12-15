@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the storage model. Values match the tokens reported by `lsblk`/`blkid`/`sgdisk`."""
+
 from utilities.choices import ChoiceSet
 
 

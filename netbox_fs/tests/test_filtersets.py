@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks): the explicit `<fk>_id` filters scope correctly."""
+
 from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_inventory.models import Asset, InventoryItemType
@@ -49,12 +50,25 @@ class PartitionFilterSetTest(TestCase):
             asset=Asset.objects.create(inventoryitem_type=iit, serial="PD2", status="stored"),
             total_sectors=10_000_000,
         )
-        Partition.objects.create(disk=cls.disk, number=1, start_sector=2048, end_sector=100_000,
-                                 usage=PartitionUsageChoices.ZFS_MEMBER, name="live")
-        Partition.objects.create(disk=cls.disk, number=2, start_sector=100_001, end_sector=200_000,
-                                 usage=PartitionUsageChoices.SWAP, name="swp")
-        Partition.objects.create(disk=cls.disk2, number=1, start_sector=2048, end_sector=100_000,
-                                 usage=PartitionUsageChoices.EFI, name="esp")
+        Partition.objects.create(
+            disk=cls.disk,
+            number=1,
+            start_sector=2048,
+            end_sector=100_000,
+            usage=PartitionUsageChoices.ZFS_MEMBER,
+            name="live",
+        )
+        Partition.objects.create(
+            disk=cls.disk,
+            number=2,
+            start_sector=100_001,
+            end_sector=200_000,
+            usage=PartitionUsageChoices.SWAP,
+            name="swp",
+        )
+        Partition.objects.create(
+            disk=cls.disk2, number=1, start_sector=2048, end_sector=100_000, usage=PartitionUsageChoices.EFI, name="esp"
+        )
 
     def test_disk_id(self):
         self.assertEqual(self.queryset.count(), 3)
@@ -79,12 +93,18 @@ class FilesystemFilterSetTest(TestCase):
             total_sectors=10_000_000,
         )
         parts = [
-            Partition.objects.create(disk=disk, number=i + 1, start_sector=2048 + i * 100_000,
-                                     end_sector=2048 + i * 100_000 + 50_000, usage="filesystem")
+            Partition.objects.create(
+                disk=disk,
+                number=i + 1,
+                start_sector=2048 + i * 100_000,
+                end_sector=2048 + i * 100_000 + 50_000,
+                usage="filesystem",
+            )
             for i in range(3)
         ]
-        cls.fs1 = Filesystem.objects.create(partition=parts[0], fs_type=FilesystemTypeChoices.EXT4,
-                                            label="root", mountpoint="/")
+        cls.fs1 = Filesystem.objects.create(
+            partition=parts[0], fs_type=FilesystemTypeChoices.EXT4, label="root", mountpoint="/"
+        )
         Filesystem.objects.create(partition=parts[1], fs_type=FilesystemTypeChoices.XFS, mountpoint="/data")
         Filesystem.objects.create(partition=parts[2], fs_type=FilesystemTypeChoices.SWAP)
 
